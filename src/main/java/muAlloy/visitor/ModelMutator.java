@@ -36,14 +36,7 @@ public class ModelMutator extends MutationVisitor {
 
   @Override
   protected void process(Node node, MutationData mutationData, Class<?> clazz) {
-    if (mutationData.isEquivalent()) {
-      equivMutantNum++;
-      return;
-    }
-    nonEquivMutantNum++;
-    FileUtil.writeText(mutationData.getMutantAsString(), Paths.get(opt.getMutantDirPath(),
-        String.join(Names.UNDERSCORE, Arrays.asList(clazz.getSimpleName(), String.valueOf(count++)))
-            + Names.DOT_ALS).toString(), false);
+    //A: We don't care about saving mutants.
   }
 
   public int getEquivMutantNum() {

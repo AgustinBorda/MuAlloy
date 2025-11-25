@@ -11,7 +11,6 @@ import parser.ast.nodes.Paragraph;
 import parser.ast.nodes.PredOrFun;
 import parser.ast.visitor.CloneVisitor;
 import parser.etc.MutationData;
-import parser.exception.UnsupportedOptionException;
 import parser.util.AlloyUtil;
 
 /**
@@ -61,6 +60,7 @@ public class BOE {
         }
       res = MutationData.of(mutatedNodePathAsString, mutant,
           MutantEquivalenceChecker.checkEquivalenceAndGenerateTest(equivModel, mi.getNode(), opt));
+      MutantStore.getInstance().addMutant(mutant, equivModel);
     }
     binaryExpr.setLeft(originalLeft);
     binaryExpr.setRight(originalRight);
@@ -110,6 +110,7 @@ public class BOE {
         }
       res = MutationData.of(mutatedNodePathAsString, mutant,
           MutantEquivalenceChecker.checkEquivalenceAndGenerateTest(equivModel, mi.getNode(), opt));
+      MutantStore.getInstance().addMutant(mutant, equivModel);
     }
     binaryFormula.setLeft(originalLeft);
     binaryFormula.setRight(originalRight);

@@ -15,7 +15,6 @@ import parser.ast.nodes.UnaryFormula;
 import parser.ast.nodes.VarDecl;
 import parser.ast.visitor.CloneVisitor;
 import parser.etc.MutationData;
-import parser.exception.UnsupportedOptionException;
 import parser.util.AlloyUtil;
 
 /**
@@ -71,6 +70,7 @@ public class UOR {
         }
         res.add(MutationData.of(mutatedNodePathAsString, mutant, MutantEquivalenceChecker
             .checkEquivalenceAndGenerateTest(equivModel, mi.getNode(), opt)));
+        MutantStore.getInstance().addMutant(mutant, equivModel);
       }
     }
     unaryExpr.setOp(original);
@@ -116,6 +116,7 @@ public class UOR {
         }
         res.add(MutationData.of(mutatedNodePathAsString, mutant, MutantEquivalenceChecker
             .checkEquivalenceAndGenerateTest(equivModel, mi.getNode(), opt)));
+        MutantStore.getInstance().addMutant(mutant, equivModel);
       }
     }
     unaryFormula.setOp(original);

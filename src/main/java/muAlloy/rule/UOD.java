@@ -68,6 +68,7 @@ public class UOD {
         }
         res = MutationData.of(mutatedNodePathAsString, mutant, MutantEquivalenceChecker
             .checkEquivalenceAndGenerateTest(equivModel, mi.getNode(), opt));
+        MutantStore.getInstance().addMutant(mutant, equivModel);
       }
       parent.setSub(unaryExpr);
       sub.setParent(unaryExpr);
@@ -120,6 +121,7 @@ public class UOD {
         }
         res = MutationData.of(mutatedNodePathAsString, mutant, MutantEquivalenceChecker
             .checkEquivalenceAndGenerateTest(equivModel, mi.getNode(), opt));
+        MutantStore.getInstance().addMutant(mutant, equivModel);
       }
       parent.setSub(unaryFormula);
       sub.setParent(unaryFormula);

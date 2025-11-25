@@ -44,7 +44,7 @@ public class MutantEquivalenceChecker {
     } else {
       formula = from + mutatedSigDecl.getName() + " <=> " + to + mutatedSigDecl.getName();
     }
-    return mu.accept(new PrettyStringVisitor(), null) + Names.NEW_LINE + Names.EQUIV_ASSERTION_NAME
+    return Names.EQUIV_ASSERTION_NAME
         + ": check { " + formula + " } for " + scope;
   }
 
@@ -55,7 +55,6 @@ public class MutantEquivalenceChecker {
       FieldDecl mutatedFieldDecl, UnaryExpr.UnaryOp from, UnaryExpr.UnaryOp to, int scope) {
     StringBuilder template = new StringBuilder();
     String varName = mutatedSigDecl.getName().substring(0, 1).toLowerCase();
-    template.append(mu.accept(new PrettyStringVisitor(), null)).append(Names.NEW_LINE);
     String leftFormula = String.join(" && ",
         mutatedFieldDecl.getNames().stream().map(name -> from + varName + "." + name)
             .collect(Collectors.toList()));
@@ -83,7 +82,6 @@ public class MutantEquivalenceChecker {
   public static String buildEquivModel(ModelUnit mu, PredOrFun mutatedPredOrFun, int scope) {
     PrettyStringVisitor psv = new PrettyStringVisitor();
     StringBuilder template = new StringBuilder();
-    template.append(mu.accept(psv, null)).append(Names.NEW_LINE);
     String originalPredOrFunName = mutatedPredOrFun.getName().replaceAll("\\$", "_");
     String mutatedPredOrFunName = originalPredOrFunName + Names.MUTATED;
     mutatedPredOrFun.setName(mutatedPredOrFunName);
@@ -100,6 +98,7 @@ public class MutantEquivalenceChecker {
     String varDecls = String.join(Names.COMMA, varNameList);
     String args = "[" + String.join(Names.COMMA, argList) + "]";
     String quantifiedPrefix = varNameList.size() == 0 ? "" : "all " + varDecls + " | ";
+
     template.append(Names.EQUIV_ASSERTION_NAME).append(": check { ").append(quantifiedPrefix)
         .append(originalPredOrFunName).append(args).append(isPred ? " <=> " : " = ")
         .append(mutatedPredOrFunName).append(args).append(" } for ").append(scope);
@@ -142,7 +141,6 @@ public class MutantEquivalenceChecker {
       }
     };
     StringBuilder template = new StringBuilder();
-    template.append(mu.accept(psv, null)).append(Names.NEW_LINE);
     String originalFactOrAssertName = mutatedFactOrAssert.getName().replaceAll("\\$", "_");
     String mutatedFactOrAssertName = originalFactOrAssertName + Names.MUTATED;
     mutatedFactOrAssert.setName(mutatedFactOrAssertName);
@@ -156,29 +154,11 @@ public class MutantEquivalenceChecker {
   /**
    * Check if a mutant is equivalent to the original model.  If so, return true. Otherwise, save the
    * mutant and generate a test that kills it.
+   *
+   * A: we don't want to generate tests, only mutants.
    */
   public static boolean checkEquivalenceAndGenerateTest(
       String equivModel, Node node, MutantGeneratorOpt opt) {
-    FileUtil.writeText(equivModel, Names.EQUIV_FILE_PATH, false);
-    CompModule module = AlloyUtil.compileAlloyModule(Names.EQUIV_FILE_PATH);
-    assert module != null;
-    Command equivCmd = module.getAllCommands().stream()
-        .filter(command -> command.label.equals(Names.EQUIV_ASSERTION_NAME)).findFirst().get();
-    try {
-      A4Solution ans = TranslateAlloyToKodkod
-          .execute_command(A4Reporter.NOP, module.getAllReachableSigs(), equivCmd,
-              opt.getOptions());
-      if (!ans.satisfiable()) {
-        Context.logger.debug("Equivalent mutant is detected with the following model:");
-        Context.logger.debug(equivModel);
-        return true;
-      }
-      if (!opt.noTest()) {
-        TestGenerator.generateAndSaveAUnitTest(module, ans, node, opt);
-      }
-    } catch (Err err) {
-      err.printStackTrace();
-    }
     return false;
   }
 }

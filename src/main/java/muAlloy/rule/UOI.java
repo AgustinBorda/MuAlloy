@@ -13,7 +13,6 @@ import parser.ast.nodes.PredOrFun;
 import parser.ast.nodes.UnaryExpr;
 import parser.ast.visitor.CloneVisitor;
 import parser.etc.MutationData;
-import parser.exception.UnsupportedOptionException;
 import parser.util.AlloyUtil;
 
 /**
@@ -78,6 +77,7 @@ public class UOI {
           }
           res.add(MutationData.of(mutatedNodePathAsString, mutant, MutantEquivalenceChecker
               .checkEquivalenceAndGenerateTest(equivModel, mi.getNode(), opt)));
+          MutantStore.getInstance().addMutant(mutant, equivModel);
         }
       }
       parent.setSub(exprOrFormula);

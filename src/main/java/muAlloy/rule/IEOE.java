@@ -10,7 +10,6 @@ import parser.ast.nodes.Paragraph;
 import parser.ast.nodes.PredOrFun;
 import parser.ast.visitor.CloneVisitor;
 import parser.etc.MutationData;
-import parser.exception.UnsupportedOptionException;
 import parser.util.AlloyUtil;
 
 /**
@@ -56,6 +55,8 @@ public class IEOE {
       }
       res = MutationData.of(mutatedNodePathAsString, mutant,
           MutantEquivalenceChecker.checkEquivalenceAndGenerateTest(equivModel, mi.getNode(), opt));
+
+      MutantStore.getInstance().addMutant(mutant, equivModel);
     }
     iteExpr.setThenClause(originalThenClause);
     iteExpr.setElseClause(originalElseClause);

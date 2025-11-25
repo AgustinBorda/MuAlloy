@@ -11,7 +11,6 @@ import parser.ast.nodes.PredOrFun;
 import parser.ast.nodes.QtFormula;
 import parser.ast.visitor.CloneVisitor;
 import parser.etc.MutationData;
-import parser.exception.UnsupportedOptionException;
 import parser.util.AlloyUtil;
 
 /**
@@ -57,6 +56,7 @@ public class QOR {
         }
         res.add(MutationData.of(mutatedNodePathAsString, mutant, MutantEquivalenceChecker
             .checkEquivalenceAndGenerateTest(equivModel, mi.getNode(), opt)));
+        MutantStore.getInstance().addMutant(mutant, equivModel);
       }
     }
     qtFormula.setOp(original);

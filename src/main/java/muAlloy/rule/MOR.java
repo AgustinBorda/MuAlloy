@@ -8,7 +8,6 @@ import muAlloy.util.MutantEquivalenceChecker;
 import parser.ast.nodes.ModelUnit;
 import parser.ast.nodes.SigDecl;
 import parser.etc.MutationData;
-import parser.exception.UnsupportedOptionException;
 import parser.util.AlloyUtil;
 
 /**
@@ -46,6 +45,7 @@ public class MOR {
         }
         res.add(MutationData.of(mutatedNodePathAsString, mutant, MutantEquivalenceChecker
             .checkEquivalenceAndGenerateTest(equivModel, mi.getNode(), opt)));
+        MutantStore.getInstance().addMutant(mutant, equivModel);
       }
     }
     sigDecl.setMult(original);
